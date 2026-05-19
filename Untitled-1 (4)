@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mapa de la IA en la Unión Europea</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f6ff;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    header {
+      background: #2446a8;
+      color: white;
+      padding: 15px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+    #contenedor {
+      max-width: 800px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .pantalla {
+      display: none;
+    }
+    .activa {
+      display: block;
+    }
+    button {
+      background: #2446a8;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      margin: 5px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #1a327a;
+    }
+    .paises {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .pais-btn {
+      background: #e4ebff;
+      color: #2446a8;
+      border: 1px solid #2446a8;
+    }
+    .pais-btn:hover {
+      background: #d1dcff;
+    }
+    .pregunta-opcion {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+    }
+    #mensaje {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mapa de la IA en la Unión Europea</h1>
+    <p>Juego sobre cómo se usa la inteligencia artificial en los países de la UE</p>
+  </header>
+
+  <div id="contenedor">
+    <!-- Pantalla de inicio -->
+    <div id="pantalla-inicio" class="pantalla activa">
+      <h2>Bienvenida</h2>
+      <p>
+        Toca países de la Unión Europea para descubrir cómo usan la inteligencia artificial
+        y responde preguntas para ganar puntos.
+      </p>
+      <button onclick="empezarJuego()">Empezar</button>
+    </div>
+
+    <!-- Pantalla mapa / países -->
+    <div id="pantalla-mapa" class="pantalla">
+      <h2>Elige un país de la Unión Europea</h2>
+      <p>Puntuación: <span id="puntuacion">0</span></p>
+      <div class="paises" id="lista-paises">
+        <!-- Botones de países generados por JS -->
+      </div>
+      <button onclick="volverInicio()">Volver al inicio</button>
+    </div>
+
+    <!-- Pantalla información del país -->
+    <div id="pantalla-info" class="pantalla">
+      <h2 id="info-pais-nombre"></h2>
+      <p><strong>Uso de la IA:</strong> <span id="info-uso"></span></p>
+      <p><strong>Dato curioso:</strong> <span id="info-dato"></span></p>
+      <button onclick="mostrarPregunta()">Responder pregunta</button>
+    </div>
+
+    <!-- Pantalla pregunta -->
+    <div id="pantalla-pregunta" class="pantalla">
+      <h2>Pregunta</h2>
+      <p id="texto-pregunta"></p>
+      <div id="opciones"></div>
+      <p id="mensaje"></p>
+      <button onclick="volverMapa()">Volver al mapa</button>
+    </div>
+
+    <!-- Pantalla final (opcional, cuando quieras usarla) -->
+    <div id="pantalla-final" class="pantalla">
+      <h2>¡Has terminado!</h2>
+      <p>Tu puntuación final es: <span id="puntuacion-final"></span></p>
+      <button onclick="reiniciar()">Jugar otra vez</button>
+    </div>
+  </div>
+
+  <script>
+    // Datos de países de la Unión Europea
+    const paisesUE = [
+      {
+        nombre: "España",
+        bandera: "🇪🇸",
+        uso: "Diagnóstico médico temprano en hospitales.",
+        dato: "España participa en proyectos europeos de IA para salud digital.",
+        pregunta: "¿Para qué usa España la IA?",
+        opciones: ["Detectar enfermedades", "Hacer videojuegos", "Controlar volcanes"],
+        correcta: 0
+      },
+      {
+        nombre: "Francia",
+        bandera: "🇫🇷",
+        uso: "Semáforos inteligentes para reducir atascos.",
+        dato: "París usa IA para optimizar el tráfico.",
+        pregunta: "¿Dónde aplica Francia la IA?",
+        opciones: ["Transporte", "Agricultura", "Moda"],
+        correcta: 0
+      },
+      {
+        nombre: "Alemania",
+        bandera: "🇩🇪",
+        uso: "Robots industriales en fábricas.",
+        dato: "Alemania es líder en 'Industria 4.0'.",
+        pregunta: "¿En qué destaca Alemania con IA?",
+        opciones: ["Robots industriales", "Turismo", "Cocina"],
+        correcta: 0
+      },
+      {
+        nombre: "Italia",
+        bandera: "🇮🇹",
+        uso: "Restauración de arte y análisis de pinturas.",
+        dato: "Museos italianos usan IA para detectar daños.",
+        pregunta: "¿Para qué usa Italia la IA?",
+        opciones: ["Restaurar arte", "Hacer pizzas", "Controlar volcanes"],
+        correcta: 0
+      },
+      {
+        nombre: "Portugal",
+        bandera: "🇵🇹",
+        uso: "Gestión de incendios forestales.",
+        dato: "Portugal usa IA para predecir zonas de riesgo.",
+        pregunta: "¿En qué ayuda la IA en Portugal?",
+        opciones: ["Prevenir incendios", "Pescar", "Hacer surf"],
+        correcta: 0
+      },
+      {
+        nombre: "Países Bajos",
+        bandera: "🇳🇱",
+        uso: "Agricultura inteligente en invernaderos.",
+        dato: "Usan IA para controlar luz, agua y temperatura.",
+        pregunta: "¿Dónde usa IA Países Bajos?",
+        opciones: ["Agricultura", "Moda", "Música"],
+        correcta: 0
+      },
+      {
+        nombre: "Suecia",
+        bandera: "🇸🇪",
+        uso: "Energías renovables (predicción de viento y sol).",
+        dato: "Suecia usa IA para mejorar la energía eólica.",
+        pregunta: "¿En qué ayuda la IA en Suecia?",
+        opciones: ["Energía renovable", "Fútbol", "Cine"],
+        correcta: 0
+      },
+      {
+        nombre: "Polonia",
+        bandera: "🇵🇱",
+        uso: "Seguridad digital y detección de ciberataques.",
+        dato: "Polonia tiene centros europeos de ciberseguridad.",
+        pregunta: "¿Para qué usa Polonia la IA?",
+        opciones: ["Detectar ciberataques", "Hacer ropa", "Cocinar"],
+        correcta: 0
+      }
+    ];
+
+    let puntuacion = 0;
+    let paisActual = null;
+
+    function mostrarPantalla(id) {
+      document.querySelectorAll(".pantalla").forEach(p => p.classList.remove("activa"));
+      document.getElementById(id).classList.add("activa");
+      document.getElementById("mensaje").textContent = "";
+    }
+
+    function empezarJuego() {
+      puntuacion = 0;
+      document.getElementById("puntuacion").textContent = puntuacion;
+      cargarPaises();
+      mostrarPantalla("pantalla-mapa");
+    }
+
+    function volverInicio() {
+      mostrarPantalla("pantalla-inicio");
+    }
+
+    function cargarPaises() {
+      const contenedor = document.getElementById("lista-paises");
+      contenedor.innerHTML = "";
+      paisesUE.forEach((pais, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = pais.bandera + " " + pais.nombre;
+        btn.classList.add("pais-btn");
+        btn.onclick = () => seleccionarPais(index);
+        contenedor.appendChild(btn);
+      });
+    }
+
+    function seleccionarPais(indice) {
+      paisActual = paisesUE[indice];
+      document.getElementById("info-pais-nombre").textContent =
+        paisActual.bandera + " " + paisActual.nombre;
+      document.getElementById("info-uso").textContent = paisActual.uso;
+      document.getElementById("info-dato").textContent = paisActual.dato;
+      mostrarPantalla("pantalla-info");
+    }
+
+    function mostrarPregunta() {
+      if (!paisActual) return;
+      document.getElementById("texto-pregunta").textContent = paisActual.pregunta;
+      const contOpciones = document.getElementById("opciones");
+      contOpciones.innerHTML = "";
+      paisActual.opciones.forEach((opcion, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opcion;
+        btn.classList.add("pregunta-opcion");
+        btn.onclick = () => responder(i);
+        contOpciones.appendChild(btn);
+      });
+      mostrarPantalla("pantalla-pregunta");
+    }
+
+    function responder(indice) {
+      const mensaje = document.getElementById("mensaje");
+      if (indice === paisActual.correcta) {
+        mensaje.textContent = "¡Correcto! +1 punto";
+        mensaje.style.color = "green";
+        puntuacion++;
+        document.getElementById("puntuacion").textContent = puntuacion;
+      } else {
+        mensaje.textContent = "Incorrecto. Intenta otro país.";
+        mensaje.style.color = "red";
+      }
+    }
+
+    function volverMapa() {
+      mostrarPantalla("pantalla-mapa");
+    }
+
+    function reiniciar() {
+      puntuacion = 0;
+      document.getElementById("puntuacion").textContent = puntuacion;
+      mostrarPantalla("pantalla-mapa");
+    }
+  </script>
+</body>
+</html>
